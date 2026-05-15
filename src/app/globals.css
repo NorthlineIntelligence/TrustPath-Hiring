@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+@theme {
+  --color-slate-50: #fcfcfe;
+  --color-slate-100: #eef4f7;
+  --color-slate-200: #cdd8df;
+  --color-slate-300: #cdd8df;
+  --color-slate-500: #66819e;
+  --color-slate-600: #66819e;
+  --color-slate-700: #46647f;
+  --color-slate-800: #173464;
+  --color-slate-900: #173464;
+  --color-slate-950: #173464;
+  --color-blue-50: #edf9fa;
+  --color-blue-200: #bce7e9;
+  --color-blue-500: #34b0b4;
+  --color-blue-700: #238d91;
+  --color-blue-800: #173464;
+  --color-blue-950: #173464;
+  --color-emerald-50: #edf9fa;
+  --color-emerald-200: #bce7e9;
+  --color-emerald-800: #173464;
+  --color-amber-50: #f6f8fa;
+  --color-amber-200: #cdd8df;
+  --color-amber-800: #66819e;
+  --color-amber-900: #173464;
+}
+
+:root {
+  --background: #fcfcfe;
+  --foreground: #173464;
+  --brand-dark-blue: #173464;
+  --brand-cyan: #34b0b4;
+  --brand-light-azure: #cdd8df;
+  --brand-grey-blue: #66819e;
+  --brand-light-blue: #fcfcfe;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-open-sans), Arial, Helvetica, sans-serif;
+}
+
+a {
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-montserrat), Arial, Helvetica, sans-serif;
+}
+
+.brand-wordmark {
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+
+.brand-wordmark-northline {
+  display: block;
+  font-family: var(--font-montserrat), Arial, Helvetica, sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.brand-wordmark-intelligence {
+  display: block;
+  margin-top: 0.18rem;
+  font-family: var(--font-open-sans), Arial, Helvetica, sans-serif;
+  font-size: 0.42em;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+}

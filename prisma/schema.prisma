@@ -1,0 +1,362 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  RECRUITER
+  HIRING_MANAGER
+  CANDIDATE
+  AUDITOR
+}
+
+enum ReviewStatus {
+  PENDING_REVIEW
+  REVIEWED
+  OVERRIDDEN
+}
+
+enum SignalDirection {
+  POSITIVE
+  RISK
+  MISSING
+  NEUTRAL
+}
+
+enum ClarificationStatus {
+  OPEN
+  DRAFTED
+  SENT
+  RESPONDED
+  REVIEWED
+}
+
+enum OutreachStatus {
+  DRAFT
+  EDITED
+  SENT
+}
+
+enum IntegrationKind {
+  ATS
+  JOB_BOARD
+  SCHEDULING
+  CRM
+  COMMUNICATION
+  VERIFICATION
+}
+
+model Organization {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users       User[]
+  recruiters  Recruiter[]
+  jobs        Job[]
+  candidates  Candidate[]
+  integrations IntegrationConnection[]
+  auditLogs   AuditLog[]
+}
+
+model User {
+  id             String       @id @default(cuid())
+  organizationId String?
+  email          String       @unique
+  name           String
+  role           UserRole
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+  recruiter      Recruiter?
+  candidate      Candidate?
+  auditLogs      AuditLog[]
+}
+
+model Recruiter {
+  id             String       @id @default(cuid())
+  organizationId String
+  userId         String       @unique
+  title          String
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  user           User         @relation(fields: [userId], references: [id])
+  jobs           Job[]
+  clarifications ClarificationRequest[]
+  outreach       OutreachMessage[]
+}
+
+model Candidate {
+  id             String       @id @default(cuid())
+  organizationId String?
+  userId         String?      @unique
+  name           String
+  email          String
+  headline       String
+  location       String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+  user           User?         @relation(fields: [userId], references: [id])
+  resumes        Resume[]
+  applications   Application[]
+  preferences    WorkEnvironmentPreference[]
+  responses      CandidateResponse[]
+}
+
+model Job {
+  id              String       @id @default(cuid())
+  organizationId  String
+  recruiterId     String?
+  title           String
+  department      String
+  location        String
+  employmentType  String
+  description     String
+  compensationMin Int?
+  compensationMax Int?
+  postedAt        DateTime
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  organization    Organization @relation(fields: [organizationId], references: [id])
+  recruiter       Recruiter?   @relation(fields: [recruiterId], references: [id])
+  applications    Application[]
+  employerSignals EmployerSignal[]
+  hiringIntent    HiringIntentIndex[]
+}
+
+model Application {
+  id               String       @id @default(cuid())
+  candidateId      String
+  jobId            String
+  status           String
+  source           String
+  submittedAt      DateTime
+  lastActivityAt   DateTime
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  candidate        Candidate    @relation(fields: [candidateId], references: [id])
+  job              Job          @relation(fields: [jobId], references: [id])
+  candidateSignals CandidateSignal[]
+  intentIndexes    IntentIndex[]
+  alignmentIndexes AlignmentIndex[]
+  verificationIndexes VerificationIndex[]
+  clarifications   ClarificationRequest[]
+}
+
+model Resume {
+  id          String    @id @default(cuid())
+  candidateId String
+  title       String
+  sourceUrl   String?
+  parsedData  Json
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  candidate   Candidate @relation(fields: [candidateId], references: [id])
+  suggestions ResumeSuggestion[]
+}
+
+model CandidateSignal {
+  id            String          @id @default(cuid())
+  applicationId String
+  source        String
+  label         String
+  category      String
+  direction     SignalDirection
+  weight        Float
+  quality       Float
+  observedAt    DateTime
+  explanation   String
+  metadata      Json?
+  createdAt     DateTime        @default(now())
+
+  application   Application     @relation(fields: [applicationId], references: [id])
+}
+
+model EmployerSignal {
+  id          String          @id @default(cuid())
+  jobId       String
+  source      String
+  label       String
+  category    String
+  direction   SignalDirection
+  weight      Float
+  quality     Float
+  observedAt  DateTime
+  explanation String
+  metadata    Json?
+  createdAt   DateTime        @default(now())
+
+  job         Job             @relation(fields: [jobId], references: [id])
+}
+
+model IntentIndex {
+  id              String       @id @default(cuid())
+  applicationId   String
+  score           Int
+  confidence      String
+  freshness       String
+  explanation     Json
+  reviewStatus    ReviewStatus @default(PENDING_REVIEW)
+  lastUpdatedAt   DateTime
+  createdAt       DateTime     @default(now())
+
+  application     Application  @relation(fields: [applicationId], references: [id])
+}
+
+model AlignmentIndex {
+  id              String       @id @default(cuid())
+  applicationId   String
+  score           Int
+  confidence      String
+  dimensions      Json
+  explanation     Json
+  reviewStatus    ReviewStatus @default(PENDING_REVIEW)
+  lastUpdatedAt   DateTime
+  createdAt       DateTime     @default(now())
+
+  application     Application  @relation(fields: [applicationId], references: [id])
+}
+
+model VerificationIndex {
+  id              String       @id @default(cuid())
+  applicationId   String
+  score           Int
+  confidence      String
+  explanation     Json
+  reviewStatus    ReviewStatus @default(PENDING_REVIEW)
+  lastUpdatedAt   DateTime
+  createdAt       DateTime     @default(now())
+
+  application     Application  @relation(fields: [applicationId], references: [id])
+}
+
+model HiringIntentIndex {
+  id              String       @id @default(cuid())
+  jobId           String
+  score           Int
+  confidence      String
+  freshness       String
+  explanation     Json
+  reviewStatus    ReviewStatus @default(PENDING_REVIEW)
+  lastUpdatedAt   DateTime
+  createdAt       DateTime     @default(now())
+
+  job             Job          @relation(fields: [jobId], references: [id])
+}
+
+model ClarificationRequest {
+  id              String              @id @default(cuid())
+  applicationId   String
+  recruiterId     String
+  status          ClarificationStatus @default(OPEN)
+  reason          String
+  suggestedAction String
+  suggestedQuestions Json
+  confidence      String
+  signalFreshness String
+  humanReviewNote String?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  application     Application         @relation(fields: [applicationId], references: [id])
+  recruiter       Recruiter           @relation(fields: [recruiterId], references: [id])
+  outreach        OutreachMessage[]
+}
+
+model OutreachMessage {
+  id                    String          @id @default(cuid())
+  clarificationRequestId String?
+  recruiterId           String
+  status                OutreachStatus  @default(DRAFT)
+  subject               String
+  generatedBody         String
+  editedBody            String?
+  aiDisclosureIncluded  Boolean         @default(true)
+  sentAt                DateTime?
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
+
+  clarificationRequest  ClarificationRequest? @relation(fields: [clarificationRequestId], references: [id])
+  recruiter             Recruiter       @relation(fields: [recruiterId], references: [id])
+}
+
+model CandidateResponse {
+  id            String    @id @default(cuid())
+  candidateId   String
+  body          String
+  receivedAt    DateTime
+  source        String
+  createdAt     DateTime  @default(now())
+
+  candidate     Candidate @relation(fields: [candidateId], references: [id])
+}
+
+model AuditLog {
+  id             String       @id @default(cuid())
+  organizationId String
+  actorUserId    String?
+  action         String
+  sourceSystem   String
+  dataUsed       Json
+  generatedOutput Json?
+  editedOutput   Json?
+  scoreBefore    Json?
+  scoreAfter     Json?
+  explanation    String
+  createdAt      DateTime     @default(now())
+
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  actor          User?        @relation(fields: [actorUserId], references: [id])
+}
+
+model IntegrationConnection {
+  id             String          @id @default(cuid())
+  organizationId String
+  kind           IntegrationKind
+  provider       String
+  status         String
+  capabilities   Json
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  organization   Organization    @relation(fields: [organizationId], references: [id])
+}
+
+model ResumeSuggestion {
+  id          String   @id @default(cuid())
+  resumeId    String
+  title       String
+  currentText String?
+  suggestedText String
+  rationale   String
+  requiresApproval Boolean @default(true)
+  createdAt   DateTime @default(now())
+
+  resume      Resume   @relation(fields: [resumeId], references: [id])
+}
+
+model WorkEnvironmentPreference {
+  id          String    @id @default(cuid())
+  candidateId String
+  dimension   String
+  preference  String
+  importance  Int
+  createdAt   DateTime  @default(now())
+
+  candidate   Candidate @relation(fields: [candidateId], references: [id])
+}
