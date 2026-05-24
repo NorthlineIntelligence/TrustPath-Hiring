@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Montserrat, Open_Sans } from "next/font/google";
 import "./globals.css";
+import Providers from "@/app/providers";
 
 const montserrat = Montserrat({
   subsets: ["latin"],
@@ -26,7 +27,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${montserrat.variable} ${openSans.variable}`}>{children}</body>
+      <body className={`${montserrat.variable} ${openSans.variable}`}>
+      <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }
