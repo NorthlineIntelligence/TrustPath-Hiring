@@ -4,6 +4,20 @@ export type ReviewStatus = "Pending review" | "Reviewed" | "Human override";
 
 export type SignalDirection = "positive" | "risk" | "missing" | "neutral";
 
+export type JsonValue =
+  | string
+  | number
+  | boolean
+  | null
+  | JsonObject
+  | JsonArray;
+
+export interface JsonObject {
+  [key: string]: JsonValue;
+}
+
+export type JsonArray = JsonValue[];
+
 export type SignalCategory =
   | "intent"
   | "alignment"
@@ -396,20 +410,44 @@ export type ResumeAlignmentProfile = {
   };
 };
 
+export interface PaginatedResponse<T> {
+  items: T[];
+  total:number;
+  limit: number;
+  offset: number;
+}
+
 export type AuditLogEntry = {
-  id: string;
-  timestamp: string;
-  actor: string;
-  action: string;
+  id:string,
+   application: {
+    id: string;
+    candidateId: string;
+    candidateName: string;
+    jobId: string;
+    jobTitle: string;
+  };
+  scoreBefore:{
+    alignment_score: number,
+    verification_score: number,
+  };
+  scoreAfter:{
+    alignment_score: number,
+    verification_score: number,
+  };
   sourceSystem: string;
-  dataUsed: string[];
-  generatedOutput: string;
-  edited: boolean;
-  sent: boolean;
-  scoreBefore: number;
-  scoreAfter: number;
+  action: string;
+
+  actor: {
+    id: string;
+    name: string;
+  };
+
   explanation: string;
-};
+  isEdited: boolean;
+  isSent: boolean;
+  createdAt: string;
+  dataUsed:JsonValue;
+}
 
 export type IntegrationAdapter = {
   id: string;
